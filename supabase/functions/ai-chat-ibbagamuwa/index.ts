@@ -20,10 +20,9 @@ serve(async (req) => {
   }
 
   try {
-    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
-    const delegatesAi = !!(Deno.env.get("AI_GENERATE_URL") && Deno.env.get("BOT_API_KEY"));
-    if (!lovableApiKey && !delegatesAi) {
-      throw new Error("Neither LOVABLE_API_KEY nor AI_GENERATE_URL/BOT_API_KEY configured");
+    const openrouterChatApiKey = Deno.env.get("OPENROUTER_CHAT_API_KEY");
+    if (!openrouterChatApiKey) {
+      throw new Error("OPENROUTER_CHAT_API_KEY is not configured");
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -319,32 +318,17 @@ ${(() => {
 
     messages.push({ role: "user", content: normalizedInput });
 
-    const aiGenerateUrl = Deno.env.get("AI_GENERATE_URL");
-    const botApiKey = Deno.env.get("BOT_API_KEY");
     const MODEL = "google/gemini-3-flash-preview";
     const MAX_TOKENS = 1200;
 
-    let aiResponse: Response;
-    if (aiGenerateUrl && botApiKey) {
-      aiResponse = await fetch(aiGenerateUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-bot-key": botApiKey },
-        body: JSON.stringify({
-          messages,
-          model: MODEL,
-          maxTokens: MAX_TOKENS,
-        }),
-      });
-    } else {
-      aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${lovableApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ model: MODEL, messages, max_tokens: MAX_TOKENS }),
-      });
-    }
+    const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${openrouterChatApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ model: MODEL, messages, max_tokens: MAX_TOKENS }),
+    });
 
     if (!aiResponse.ok) {
       if (aiResponse.status === 429) {
@@ -360,14 +344,14 @@ ${(() => {
         );
       }
       const errorText = await aiResponse.text();
-      console.error("AI Gateway error:", aiResponse.status, errorText);
+      console.error("OpenRouter API error:", aiResponse.status, errorText);
       throw new Error("AI processing failed");
     }
 
     const aiData = await aiResponse.json();
     const responseText =
-      aiData.text ||
       aiData.choices?.[0]?.message?.content ||
+      aiData.text ||
       "I'm sorry, I couldn't process your request. Please try again.";
 
     console.log(`AI Response: ${responseText.substring(0, 100)}...`);

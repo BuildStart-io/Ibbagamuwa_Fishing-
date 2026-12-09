@@ -11,8 +11,7 @@ services:
     environment:
       # ── BuildStart.io edge function secrets ──────────────────────────────────
       DB_SCHEMA: ${DB_SCHEMA:-ibbagamuwa_customization}
-      AI_GENERATE_URL: ${AI_GENERATE_URL}
-      BOT_API_KEY: ${BOT_API_KEY}
+      OPENROUTER_CHAT_API_KEY: ${OPENROUTER_CHAT_API_KEY:-}
       WAHA_BASE_URL: ${WAHA_BASE_URL}
       WAHA_API_KEY: ${WAHA_API_KEY}
       MINIO_ENDPOINT: ${MINIO_ENDPOINT}
