@@ -318,7 +318,7 @@ ${(() => {
 
     messages.push({ role: "user", content: normalizedInput });
 
-    const MODEL = "google/gemini-3-flash-preview";
+    const MODEL = "google/gemini-3.1-flash-lite";
     const MAX_TOKENS = 1200;
 
     const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
